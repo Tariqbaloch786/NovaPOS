@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ shop_config.theme }}" style="--accent: {{ shop_config.accent_color }};">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome • {{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-container auth-wide">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-icon">N</div>
+                <div class="brand-name">{{ app_name }}</div>
+                <div class="brand-tag">Welcome — let's set up your shop</div>
+            </div>
+
+            <div class="setup-progress">
+                <div class="step active" data-step="1">1. Shop Info</div>
+                <div class="step" data-step="2">2. Admin Account</div>
+                <div class="step" data-step="3">3. Done</div>
+            </div>
+
+            <form id="setupForm" novalidate>
+                <div class="setup-step" data-step="1">
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>Shop / Business Name *</label>
+                            <input type="text" id="shop_name" required placeholder="e.g. Sunrise Mart">
+                        </div>
+                        <div class="field">
+                            <label>Business Type *</label>
+                            <select id="shop_type" required>
+                                <option value="mart">Retail / Mart</option>
+                                <option value="hotel">Hotel / Lodging</option>
+                                <option value="restaurant">Restaurant / Café</option>
+                                <option value="all">All-in-One</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Currency Code</label>
+                            <input type="text" id="currency" value="USD" maxlength="3">
+                        </div>
+                        <div class="field">
+                            <label>Currency Symbol</label>
+                            <input type="text" id="currency_symbol" value="$" maxlength="3">
+                        </div>
+                        <div class="field">
+                            <label>Tax Rate (%)</label>
+                            <input type="number" id="tax_rate" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="field">
+                            <label>Phone</label>
+                            <input type="text" id="phone" placeholder="+1 555 123 4567">
+                        </div>
+                        <div class="field grid-span-2">
+                            <label>Address</label>
+                            <input type="text" id="address" placeholder="Street, City, Country">
+                        </div>
+                    </div>
+                    <div class="setup-actions">
+                        <button type="button" class="btn btn-primary btn-lg" onclick="nextStep(2)">Continue →</button>
+                    </div>
+                </div>
+
+                <div class="setup-step" data-step="2" style="display:none;">
+                    <p class="muted">Create your admin account. You'll use this to log in.</p>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>Full Name *</label>
+                            <input type="text" id="full_name" placeholder="Your Name">
+                        </div>
+                        <div class="field">
+                            <label>Username *</label>
+                            <input type="text" id="username" placeholder="admin" required>
+                        </div>
+                        <div class="field grid-span-2">
+                            <label>Password * (min 4 characters)</label>
+                            <input type="password" id="password" required minlength="4">
+                        </div>
+                    </div>
+                    <div class="setup-actions">
+                        <button type="button" class="btn btn-ghost" onclick="nextStep(1)">← Back</button>
+                        <button type="submit" class="btn btn-primary btn-lg">Create My Shop →</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastHost" class="toast-host"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function nextStep(n) {
+            if (n === 2) {
+                // Validate step 1 manually before advancing — hidden HTML5
+                // validation can't focus invisible fields.
+                const shopName = document.getElementById('shop_name').value.trim();
+                if (!shopName) {
+                    toast('Please enter your shop name', 'error');
+                    document.getElementById('shop_name').focus();
+                    return;
+                }
+            }
+            document.querySelectorAll('.setup-step').forEach(s => s.style.display = 'none');
+            document.querySelector(`.setup-step[data-step="${n}"]`).style.display = 'block';
+            document.querySelectorAll('.step').forEach(s => {
+                s.classList.toggle('active', parseInt(s.dataset.step) <= n);
+            });
+        }
+
+        document.getElementById('setupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+
+            const fullName = document.getElementById('full_name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const shopName = document.getElementById('shop_name').value.trim();
+
+            if (!shopName) {
+                toast('Shop name is required (step 1)', 'error');
+                nextStep(1);
+                return;
+            }
+            if (!username) {
+                toast('Username is required', 'error');
+                document.getElementById('username').focus();
+                return;
+            }
+            if (password.length < 4) {
+                toast('Password must be at least 4 characters', 'error');
+                document.getElementById('password').focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            const payload = {
+                shop: {
+                    shop_name: shopName,
+                    shop_type: document.getElementById('shop_type').value,
+                    currency: document.getElementById('currency').value,
+                    currency_symbol: document.getElementById('currency_symbol').value,
+                    tax_rate: parseFloat(document.getElementById('tax_rate').value || 0),
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                },
+                admin: {
+                    full_name: fullName || username,
+                    username: username,
+                    password: password,
+                }
+            };
+            try {
+                const res = await fetch('/api/setup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    toast('Setup complete! Please log in.', 'success');
+                    setTimeout(() => location.href = data.redirect, 800);
+                } else {
+                    toast(data.error || 'Setup failed', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Create My Shop →';
+                }
+            } catch (err) {
+                toast('Network error: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Create My Shop →';
+            }
+        });
+    </script>
+</body>
+</html>

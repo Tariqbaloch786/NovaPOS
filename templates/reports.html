@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block nav_reports %}active{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block page_subtitle %}Insights into your business performance{% endblock %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="field-inline"><label>From</label><input type="date" id="rptFrom"></div>
+    <div class="field-inline"><label>To</label><input type="date" id="rptTo"></div>
+    <button class="btn btn-primary" onclick="loadReport()">Generate</button>
+    <div class="flex-1"></div>
+    <button class="btn btn-ghost" onclick="window.print()">Print</button>
+</div>
+
+<div class="stat-grid" id="rptStats"></div>
+
+<div class="dash-grid">
+    <div class="card">
+        <div class="card-header"><h3>Daily Sales</h3></div>
+        <div class="card-body"><canvas id="dailyChart" height="200"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Payment Methods</h3></div>
+        <div class="card-body"><div id="paymentBreakdown" class="top-list"></div></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Top Selling Products</h3></div>
+        <div class="card-body"><div id="rptTopProducts" class="top-list"></div></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Sales by Cashier</h3></div>
+        <div class="card-body"><div id="rptByUser" class="top-list"></div></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

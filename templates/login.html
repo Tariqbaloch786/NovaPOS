@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ shop_config.theme }}" style="--accent: {{ shop_config.accent_color }};">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In • {{ shop_config.shop_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-icon">{{ shop_config.shop_name[:1]|upper }}</div>
+                <div class="brand-name">{{ shop_config.shop_name }}</div>
+                <div class="brand-tag">Powered by {{ app_name }}</div>
+            </div>
+
+            <h2 class="auth-title">Welcome back</h2>
+            <p class="auth-subtitle">Sign in to your account</p>
+
+            <form id="loginForm" class="auth-form">
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" id="username" autocomplete="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" autocomplete="current-password" required>
+                        <button type="button" class="show-pwd" onclick="togglePwd(this)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+            </form>
+        </div>
+
+        <div class="auth-footer">
+            <p>Works offline once you're signed in</p>
+        </div>
+    </div>
+
+    <div id="toastHost" class="toast-host"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function togglePwd(btn) {
+            const input = btn.previousElementSibling;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true; btn.textContent = 'Signing in...';
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    location.href = data.redirect;
+                } else {
+                    toast(data.error || 'Login failed', 'error');
+                    btn.disabled = false; btn.textContent = 'Sign In';
+                }
+            } catch (err) {
+                toast('Network error', 'error');
+                btn.disabled = false; btn.textContent = 'Sign In';
+            }
+        });
+    </script>
+</body>
+</html>

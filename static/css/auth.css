@@ -1,0 +1,98 @@
+/* Auth pages: login, activate, setup */
+
+.auth-body {
+    background:
+        radial-gradient(ellipse at 0% 0%, rgba(var(--accent-rgb, 79,70,229), 0.15), transparent 50%),
+        radial-gradient(ellipse at 100% 100%, rgba(16, 185, 129, 0.1), transparent 50%),
+        var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.auth-container { width: 100%; max-width: 460px; }
+.auth-wide { max-width: 720px; }
+
+.auth-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+}
+
+.auth-brand { text-align: center; margin-bottom: 28px; }
+.brand-icon {
+    width: 64px; height: 64px; margin: 0 auto 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    color: white;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800;
+    box-shadow: 0 8px 24px var(--accent-soft);
+}
+.brand-name { font-size: 22px; font-weight: 700; }
+.brand-tag { font-size: 13px; color: var(--text-muted); }
+
+.auth-title { font-size: 22px; margin: 0 0 4px; text-align: center; }
+.auth-subtitle { color: var(--text-muted); text-align: center; margin: 0 0 24px; font-size: 14px; }
+
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+
+.password-wrap { position: relative; }
+.password-wrap .show-pwd {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    padding: 6px; color: var(--text-muted);
+}
+.password-wrap .show-pwd svg { width: 18px; height: 18px; }
+
+.divider { display: flex; align-items: center; margin: 20px 0; color: var(--text-muted); font-size: 12px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.divider span { padding: 0 12px; }
+
+.hint { font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px; }
+.hint code {
+    background: var(--bg-soft);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.hardware-id-display {
+    margin-top: 24px;
+    padding: 12px;
+    background: var(--bg-soft);
+    border-radius: var(--radius-sm);
+    text-align: center;
+}
+.hardware-id-display small { display: block; color: var(--text-muted); font-size: 11px; }
+.hardware-id-display code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: var(--text);
+    word-break: break-all;
+}
+
+.auth-footer { text-align: center; margin-top: 20px; color: var(--text-muted); font-size: 12px; }
+
+.setup-progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 0;
+}
+.setup-progress .step {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--bg-soft);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.setup-progress .step.active { background: var(--accent); color: white; }
+
+.setup-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }

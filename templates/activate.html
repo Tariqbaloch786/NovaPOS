@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ shop_config.theme }}" style="--accent: {{ shop_config.accent_color }};">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activate • {{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-icon">N</div>
+                <div class="brand-name">{{ app_name }}</div>
+                <div class="brand-tag">Modern Point of Sale</div>
+            </div>
+
+            <h2 class="auth-title">Activate Your License</h2>
+            <p class="auth-subtitle">Enter the license key you received to bind it to this computer.</p>
+
+            {% if status.reason == 'rejected' %}
+            <div class="alert alert-error">{{ status.message or 'License rejected by server.' }}</div>
+            {% elif status.reason == 'hardware_changed' %}
+            <div class="alert alert-warning">{{ status.message }}</div>
+            {% elif status.reason == 'offline_too_long' %}
+            <div class="alert alert-warning">Please connect to the internet so we can verify your license.</div>
+            {% endif %}
+
+            <form id="activateForm" class="auth-form">
+                <div class="field">
+                    <label>Activation Key</label>
+                    <input type="text" id="licenseKey" placeholder="XXXX-XXXX-XXXX-XXXX"
+                           autocomplete="off" autocapitalize="characters" spellcheck="false"
+                           maxlength="19" required>
+                    <small class="hint">4 groups of 4 letters/numbers, separated by dashes.</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Activate</button>
+            </form>
+
+            <div class="hardware-id-display">
+                <small>Your Device Key (read-only — share this with support if you need a transfer)</small>
+                <code id="deviceId">{{ device_id }}</code>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="copyDevice()" style="margin-top:8px">Copy</button>
+            </div>
+
+            <p class="auth-subtitle" style="margin-top:18px;font-size:12px">
+                Don't have a key? <a href="https://license-server-p2on.onrender.com" target="_blank" rel="noopener">Purchase a license →</a>
+            </p>
+        </div>
+
+        <div class="auth-footer">
+            <p>{{ app_name }} v{{ app_version }} • One license, one computer</p>
+        </div>
+    </div>
+
+    <div id="toastHost" class="toast-host"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Auto-uppercase + auto-dash as the user types so the server-side regex always matches.
+        const keyInput = document.getElementById('licenseKey');
+        keyInput.addEventListener('input', (e) => {
+            const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const parts = [];
+            for (let i = 0; i < raw.length && i < 16; i += 4) parts.push(raw.slice(i, i + 4));
+            e.target.value = parts.join('-');
+        });
+
+        function copyDevice() {
+            const txt = document.getElementById('deviceId').textContent.trim();
+            navigator.clipboard.writeText(txt).then(() => toast('Device key copied', 'success'));
+        }
+
+        document.getElementById('activateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const key = keyInput.value.trim();
+            const btn = e.target.querySelector('button');
+            btn.disabled = true; btn.textContent = 'Activating...';
+            try {
+                const res = await fetch('/api/activate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({license_key: key})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    toast('License activated successfully!', 'success');
+                    setTimeout(() => location.href = '/', 700);
+                } else {
+                    toast(data.error || 'Activation failed', 'error');
+                    btn.disabled = false; btn.textContent = 'Activate';
+                }
+            } catch (err) {
+                toast('Network error: ' + err.message, 'error');
+                btn.disabled = false; btn.textContent = 'Activate';
+            }
+        });
+    </script>
+</body>
+</html>

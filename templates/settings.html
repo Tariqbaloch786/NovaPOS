@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block nav_settings %}active{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block page_subtitle %}Customize your shop and appearance{% endblock %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="settings-tabs">
+    <button class="set-tab active" data-tab="shop">Shop Info</button>
+    <button class="set-tab" data-tab="appearance">Appearance</button>
+    <button class="set-tab" data-tab="receipt">Receipt</button>
+    <button class="set-tab" data-tab="license">License</button>
+    <button class="set-tab" data-tab="account">My Account</button>
+</div>
+
+<div class="settings-panel" data-panel="shop">
+    <div class="card">
+        <div class="card-header"><h3>Shop Information</h3></div>
+        <div class="card-body">
+            <div class="grid-2">
+                <div class="field"><label>Shop Name</label><input type="text" id="set_shop_name"></div>
+                <div class="field"><label>Business Type</label>
+                    <select id="set_shop_type">
+                        <option value="mart">Retail / Mart</option>
+                        <option value="hotel">Hotel / Lodging</option>
+                        <option value="restaurant">Restaurant / Café</option>
+                        <option value="all">All-in-One</option>
+                    </select>
+                </div>
+                <div class="field"><label>Currency Code</label><input type="text" id="set_currency" maxlength="3"></div>
+                <div class="field"><label>Currency Symbol</label><input type="text" id="set_currency_symbol" maxlength="3"></div>
+                <div class="field"><label>Tax Name</label><input type="text" id="set_tax_name" placeholder="VAT, GST, Sales Tax..."></div>
+                <div class="field"><label>Tax Rate (%)</label><input type="number" id="set_tax_rate" step="0.01" min="0"></div>
+                <div class="field"><label>Phone</label><input type="text" id="set_phone"></div>
+                <div class="field"><label>Email</label><input type="email" id="set_email"></div>
+                <div class="field grid-span-2"><label>Address</label><input type="text" id="set_address"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<div class="settings-panel" data-panel="appearance" style="display:none">
+    <div class="card">
+        <div class="card-header"><h3>Appearance</h3></div>
+        <div class="card-body">
+            <div class="theme-selector">
+                <label>Theme Mode</label>
+                <div class="theme-options">
+                    <label class="theme-opt"><input type="radio" name="theme" value="light"><span>Light</span></label>
+                    <label class="theme-opt"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+                </div>
+            </div>
+            <div class="field">
+                <label>Accent Color</label>
+                <div class="color-presets">
+                    <button class="color-preset" data-color="#4f46e5" style="background:#4f46e5"></button>
+                    <button class="color-preset" data-color="#0ea5e9" style="background:#0ea5e9"></button>
+                    <button class="color-preset" data-color="#10b981" style="background:#10b981"></button>
+                    <button class="color-preset" data-color="#f59e0b" style="background:#f59e0b"></button>
+                    <button class="color-preset" data-color="#ef4444" style="background:#ef4444"></button>
+                    <button class="color-preset" data-color="#ec4899" style="background:#ec4899"></button>
+                    <button class="color-preset" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+                    <input type="color" id="set_accent_color" class="color-custom">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save & Apply</button>
+        </div>
+    </div>
+</div>
+
+<div class="settings-panel" data-panel="receipt" style="display:none">
+    <div class="card">
+        <div class="card-header"><h3>Receipt Customization</h3></div>
+        <div class="card-body">
+            <div class="field">
+                <label>Receipt Footer Message</label>
+                <textarea id="set_receipt_footer" rows="3" placeholder="Thank you for your purchase!"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="settings-panel" data-panel="license" style="display:none">
+    <div class="card">
+        <div class="card-header"><h3>License Information</h3></div>
+        <div class="card-body" id="licenseInfo"><div class="loading">Loading...</div></div>
+    </div>
+</div>
+
+<div class="settings-panel" data-panel="account" style="display:none">
+    <div class="card">
+        <div class="card-header"><h3>Change My Password</h3></div>
+        <div class="card-body">
+            <div class="field"><label>New Password</label><input type="password" id="newPassword" minlength="4"></div>
+            <div class="field"><label>Confirm Password</label><input type="password" id="confirmPassword"></div>
+            <button class="btn btn-primary" onclick="changePassword()">Change Password</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

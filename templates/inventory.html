@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block nav_inventory %}active{% endblock %}
+{% block page_title %}Products & Inventory{% endblock %}
+{% block page_subtitle %}Manage your product catalog{% endblock %}
+{% block title %}Inventory{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="search-wrap flex-1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="invSearch" placeholder="Search products...">
+    </div>
+    <select id="invCategory" class="select-md">
+        <option value="all">All Categories</option>
+    </select>
+    <button class="btn btn-ghost" onclick="openCategoryModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Category
+    </button>
+    <button class="btn btn-primary" onclick="openProductModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New Product
+    </button>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>SKU / Barcode</th>
+                <th>Category</th>
+                <th class="num">Cost</th>
+                <th class="num">Price</th>
+                <th class="num">Stock</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="productTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+    </table>
+</div>
+
+<!-- Product modal -->
+<div class="modal" id="productModal">
+    <div class="modal-backdrop" onclick="closeProductModal()"></div>
+    <div class="modal-card modal-md">
+        <div class="modal-header">
+            <h3 id="productModalTitle">New Product</h3>
+            <button class="btn-icon" onclick="closeProductModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="prod_id">
+            <div class="grid-2">
+                <div class="field grid-span-2"><label>Name *</label><input type="text" id="prod_name" required></div>
+                <div class="field"><label>SKU</label><input type="text" id="prod_sku"></div>
+                <div class="field"><label>Barcode</label><input type="text" id="prod_barcode"></div>
+                <div class="field"><label>Category</label><select id="prod_category"></select></div>
+                <div class="field"><label>Unit</label><input type="text" id="prod_unit" value="pcs"></div>
+                <div class="field"><label>Cost Price</label><input type="number" id="prod_cost" step="0.01" min="0" value="0"></div>
+                <div class="field"><label>Selling Price *</label><input type="number" id="prod_price" step="0.01" min="0" value="0" required></div>
+                <div class="field"><label>Tax %</label><input type="number" id="prod_tax" step="0.01" min="0" value="0"></div>
+                <div class="field"><label>Stock</label><input type="number" id="prod_stock" step="any" value="0"></div>
+                <div class="field"><label>Low-stock alert at</label><input type="number" id="prod_threshold" step="any" value="5"></div>
+                <div class="field"><label class="check-row"><input type="checkbox" id="prod_service"> This is a service (no stock)</label></div>
+                <div class="field grid-span-2"><label>Description</label><textarea id="prod_description" rows="2"></textarea></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeProductModal()">Cancel</button>
+            <button class="btn btn-danger" id="prod_delete" onclick="deleteProduct()" style="display:none">Delete</button>
+            <button class="btn btn-primary" onclick="saveProduct()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Category modal -->
+<div class="modal" id="categoryModal">
+    <div class="modal-backdrop" onclick="closeCategoryModal()"></div>
+    <div class="modal-card">
+        <div class="modal-header"><h3>Categories</h3><button class="btn-icon" onclick="closeCategoryModal()">×</button></div>
+        <div class="modal-body">
+            <div id="categoryList"></div>
+            <h4 class="section-h">Add new category</h4>
+            <div class="grid-2">
+                <div class="field"><label>Name *</label><input type="text" id="cat_name"></div>
+                <div class="field"><label>Color</label><input type="color" id="cat_color" value="#6366f1"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveCategory()">Add Category</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>
+{% endblock %}

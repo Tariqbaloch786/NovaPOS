@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block nav_hotel_res %}active{% endblock %}
+{% block page_title %}Reservations{% endblock %}
+{% block page_subtitle %}Bookings, check-in & check-out{% endblock %}
+{% block title %}Reservations{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="flex-1">
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-status="">All</button>
+            <button class="filter-tab" data-status="booked">Booked</button>
+            <button class="filter-tab" data-status="checked_in">Checked-in</button>
+            <button class="filter-tab" data-status="checked_out">Checked-out</button>
+            <button class="filter-tab" data-status="cancelled">Cancelled</button>
+        </div>
+    </div>
+    <button class="btn btn-primary" onclick="openReservationModal()">+ New Booking</button>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead><tr><th>Booking #</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+        <tbody id="reservationTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
+    </table>
+</div>
+
+<div class="modal" id="reservationModal">
+    <div class="modal-backdrop" onclick="closeReservationModal()"></div>
+    <div class="modal-card modal-md">
+        <div class="modal-header"><h3 id="resModalTitle">New Reservation</h3><button class="btn-icon" onclick="closeReservationModal()">×</button></div>
+        <div class="modal-body">
+            <div class="grid-2">
+                <div class="field grid-span-2"><label>Guest Name *</label><input type="text" id="res_guest_name" required></div>
+                <div class="field"><label>Phone</label><input type="text" id="res_guest_phone"></div>
+                <div class="field"><label>Email</label><input type="email" id="res_guest_email"></div>
+                <div class="field grid-span-2"><label>ID Proof</label><input type="text" id="res_id_proof" placeholder="National ID / Passport #"></div>
+                <div class="field"><label>Room *</label><select id="res_room" onchange="updateRate()"></select></div>
+                <div class="field"><label>Rate / Night</label><input type="number" id="res_rate" step="0.01" min="0"></div>
+                <div class="field"><label>Check-in *</label><input type="datetime-local" id="res_check_in" required></div>
+                <div class="field"><label>Check-out *</label><input type="datetime-local" id="res_check_out" required></div>
+                <div class="field"><label>Adults</label><input type="number" id="res_adults" value="1" min="1"></div>
+                <div class="field"><label>Children</label><input type="number" id="res_children" value="0" min="0"></div>
+                <div class="field"><label>Discount</label><input type="number" id="res_discount" step="0.01" value="0"></div>
+                <div class="field"><label>Tax %</label><input type="number" id="res_tax_rate" step="0.01" value="{{ shop_config.tax_rate }}"></div>
+                <div class="field"><label>Advance Paid</label><input type="number" id="res_paid" step="0.01" value="0"></div>
+                <div class="field grid-span-2"><label>Notes</label><textarea id="res_notes" rows="2"></textarea></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeReservationModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveReservation()">Create Booking</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="resDetailModal">
+    <div class="modal-backdrop" onclick="closeResDetail()"></div>
+    <div class="modal-card modal-md">
+        <div id="resDetailContent"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/reservations.js') }}"></script>
+{% endblock %}

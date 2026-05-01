@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block nav_suppliers %}active{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+{% block page_subtitle %}Manage your supplier contacts{% endblock %}
+{% block title %}Suppliers{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="flex-1"></div>
+    <button class="btn btn-primary" onclick="openSupplierModal()">+ New Supplier</button>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th></th></tr></thead>
+        <tbody id="supplierTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+    </table>
+</div>
+
+<div class="modal" id="supplierModal">
+    <div class="modal-backdrop" onclick="closeSupplierModal()"></div>
+    <div class="modal-card">
+        <div class="modal-header"><h3 id="supModalTitle">New Supplier</h3><button class="btn-icon" onclick="closeSupplierModal()">×</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="sup_id">
+            <div class="grid-2">
+                <div class="field grid-span-2"><label>Company Name *</label><input type="text" id="sup_name" required></div>
+                <div class="field"><label>Contact Person</label><input type="text" id="sup_contact"></div>
+                <div class="field"><label>Phone</label><input type="text" id="sup_phone"></div>
+                <div class="field grid-span-2"><label>Email</label><input type="email" id="sup_email"></div>
+                <div class="field grid-span-2"><label>Address</label><input type="text" id="sup_address"></div>
+                <div class="field grid-span-2"><label>Notes</label><textarea id="sup_notes" rows="2"></textarea></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeSupplierModal()">Cancel</button>
+            <button class="btn btn-danger" id="sup_delete" onclick="deleteSupplier()" style="display:none">Delete</button>
+            <button class="btn btn-primary" onclick="saveSupplier()">Save</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/suppliers.js') }}"></script>
+{% endblock %}

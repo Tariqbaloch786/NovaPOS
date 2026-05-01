@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block nav_sales %}active{% endblock %}
+{% block page_title %}Sales History{% endblock %}
+{% block page_subtitle %}Browse and review all transactions{% endblock %}
+{% block title %}Sales{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="field-inline"><label>From</label><input type="date" id="dateFrom"></div>
+    <div class="field-inline"><label>To</label><input type="date" id="dateTo"></div>
+    <button class="btn btn-ghost" onclick="loadSales()">Apply</button>
+    <div class="flex-1"></div>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Cashier</th><th>Method</th><th class="num">Total</th><th></th></tr>
+        </thead>
+        <tbody id="salesTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+    </table>
+</div>
+
+<div class="modal" id="saleDetailModal">
+    <div class="modal-backdrop" onclick="closeSaleDetail()"></div>
+    <div class="modal-card receipt-card">
+        <div id="saleDetailContent"></div>
+        <div class="modal-footer no-print">
+            <button class="btn btn-ghost" onclick="closeSaleDetail()">Close</button>
+            <button class="btn btn-primary" onclick="window.print()">Print</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sales.js') }}"></script>
+{% endblock %}

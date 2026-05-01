@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block nav_users %}active{% endblock %}
+{% block page_title %}Staff Users{% endblock %}
+{% block page_subtitle %}Cashiers, managers, and admin users{% endblock %}
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="flex-1"></div>
+    <button class="btn btn-primary" onclick="openUserModal()">+ Add User</button>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Email</th><th>Last login</th><th>Status</th><th></th></tr></thead>
+        <tbody id="userTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+    </table>
+</div>
+
+<div class="modal" id="userModal">
+    <div class="modal-backdrop" onclick="closeUserModal()"></div>
+    <div class="modal-card">
+        <div class="modal-header"><h3 id="userModalTitle">New User</h3><button class="btn-icon" onclick="closeUserModal()">×</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="usr_id">
+            <div class="grid-2">
+                <div class="field"><label>Username *</label><input type="text" id="usr_username" required></div>
+                <div class="field"><label>Full Name</label><input type="text" id="usr_full_name"></div>
+                <div class="field"><label>Email</label><input type="email" id="usr_email"></div>
+                <div class="field"><label>Phone</label><input type="text" id="usr_phone"></div>
+                <div class="field"><label>Role *</label>
+                    <select id="usr_role">
+                        <option value="cashier">Cashier</option>
+                        <option value="manager">Manager</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="field"><label>Active</label>
+                    <select id="usr_active"><option value="1">Yes</option><option value="0">No</option></select>
+                </div>
+                <div class="field grid-span-2"><label id="passwordLabel">Password * (min 4 chars)</label><input type="password" id="usr_password" minlength="4"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeUserModal()">Cancel</button>
+            <button class="btn btn-danger" id="usr_delete" onclick="deleteUser()" style="display:none">Deactivate</button>
+            <button class="btn btn-primary" onclick="saveUser()">Save</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/users.js') }}"></script>
+{% endblock %}
