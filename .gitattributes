@@ -1,0 +1,26 @@
+# Tell GitHub Linguist how to classify files for the language-stat bar.
+# This is a Python + Flask project — the static frontend (HTML/CSS/JS) is
+# UI scaffolding, not the project's primary language.
+
+static/**            linguist-vendored
+templates/**         linguist-vendored
+*.html               linguist-vendored
+*.css                linguist-vendored
+icon.ico             linguist-vendored
+screenshots/**       linguist-documentation
+
+# Build / packaging configs aren't application code.
+*.spec               linguist-generated
+*.iss                linguist-generated
+*.bat                linguist-generated
+
+# Ensure consistent line endings cross-platform.
+*.py                 text eol=lf
+*.html               text eol=lf
+*.css                text eol=lf
+*.js                 text eol=lf
+*.bat                text eol=crlf
+*.ico                binary
+*.png                binary
+*.exe                binary
+*.db                 binary
